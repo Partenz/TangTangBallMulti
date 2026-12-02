@@ -1,1006 +1,288 @@
-#include <Windows.h>
-#include <tchar.h>
-#include <fstream>
-#include <mmsystem.h>
-#include "function.h"
-#include "resource.h"
-#include "variable.h"
-
-#pragma comment (lib, "msimg32.lib")
-#pragma comment(lib, "winmm.lib")
-
-HINSTANCE g_hInst;
-HFONT g_hCustomFont = NULL;
-HFONT g_hCustomFont1 = NULL;
-HFONT g_hCustomFont2 = NULL;
-LPCTSTR lpszClass = L"Window Class Name";
-LPCTSTR lpszWindowName = L"TangTangBall";
-
-LRESULT CALLBACK WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
-
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdParam, int nCmdShow)
-{
-	HWND hWnd;
-	MSG Message;
-	WNDCLASSEX WndClass;
-	g_hInst = hInstance;
-
-	WndClass.cbSize = sizeof(WndClass);
-	WndClass.style = CS_HREDRAW | CS_VREDRAW;
-	WndClass.lpfnWndProc = (WNDPROC)WndProc;
-	WndClass.cbClsExtra = 0;
-	WndClass.cbWndExtra = 0;
-	WndClass.hInstance = hInstance;
-	WndClass.hIcon = LoadIcon(NULL, IDI_APPLICATION);
-	WndClass.hCursor = LoadCursor(NULL, IDC_ARROW);
-	WndClass.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
-	WndClass.lpszMenuName = NULL;
-	WndClass.lpszClassName = lpszClass;
-	WndClass.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
-	RegisterClassEx(&WndClass);
-
-	hWnd = CreateWindow(lpszClass, lpszWindowName, WS_OVERLAPPEDWINDOW, 0, 0, 1500, 840, NULL, (HMENU)NULL, hInstance, NULL);
-
-	ShowWindow(hWnd, nCmdShow);
-	UpdateWindow(hWnd);
-
-	while (GetMessage(&Message, 0, 0, 0)) {
-		TranslateMessage(&Message);
-		DispatchMessage(&Message);
-	}
-
-	return Message.wParam;
-}
-
-LRESULT CALLBACK WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
-{
-	PAINTSTRUCT ps;
-	HDC hDC, mDC, uiDC, stageDC;
-	HBITMAP hBitmap;
-	HBRUSH hBrush, oldBrush;
-	HFONT oldFont;
-	LOGFONT lf, lf1, lf2;
-
-
-	switch (iMessage) {
-	case WM_CREATE:
-
-		// «√∑π¿ÃæÓ »˜∆Æπ⁄Ω∫ º≥¡§
-		playerRT.left = playerX - playerSize;
-		playerRT.top = playerY - playerSize;
-		playerRT.right = playerX + playerSize;
-		playerRT.bottom = playerY + playerSize;
-
-		GetClientRect(hWnd, &clientRect);
-		// Ω√¿€∏ﬁ¥∫ πŸ≈¡ æ÷¥œ∏ﬁ¿Ãº« ∫Ò∆Æ∏ 
-		menuAni[0] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP2));
-		menuAni[1] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP3));
-		menuAni[2] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP4));
-		menuAni[3] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP5));
-		menuAni[4] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP6));
-		menuAni[5] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP7));
-		menuAni[6] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP8));
-		menuAni[7] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP9));
-		menuAni[8] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP10));
-		// ±‚∫ª ∫Ì∑∞ ∫Ò∆Æ∏ 
-		BlockBitmap[BlockType_Basic] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP1));
-		// ∆Øºˆ∫Ì∑∞
-		BlockBitmap[BlockType_Jump] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP11));
-		BlockBitmap[BlockType_Once] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP12));
-		BlockBitmap[BlockType_Thorn] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP13));
-		BlockBitmap[BlockType_Star] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP14));
-		BlockBitmap[BlockType_DoubleJump] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP15));
-		BlockBitmap[BlockType_UpDown] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP17));
-		// πˆ∆∞ ui
-		buttonUI[0] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP16));
-		buttonUI[1] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP18));
-		// Ω∫≈◊¿Ã¡ˆ ∫Ò∆Æ∏ 
-		stageBitmap[0] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP19));
-		stageBitmap[1] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP20));
-		stageBitmap[2] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP21));
-		stageBitmap[3] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP22));
-		stageBitmap[4] = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP23));
-
-		// Ω∫≈◊¿Ã¡ˆ ≈¨∏ÆæÓ πˆ∆∞ ∫Ò∆Æ∏ 
-		retry = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP26));
-		home = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP24));
-		nextStage = LoadBitmap(g_hInst, MAKEINTRESOURCE(IDB_BITMAP25));
-		
-		// Ω∫≈◊¿Ã¡ˆ ≈¨∏ÆæÓ πˆ∆∞ øµø™
-		retryRT = { 350,400,470,520 };
-		homeRT = {650, 390, 810, 530};
-		nextStageRT = {990, 400, 1110, 520};
-
-		// πŸ≈¡»≠∏È æ÷¥œ∏ﬁ¿Ãº« ≈∏¿Ã∏” Ω√¿€
-		SetTimer(hWnd, 2, aniTimerSpeed, (TIMERPROC)menuAniTimer);
-
-		// ≈¨∏ÆæÓ ±‚∑œ ∫“∑Øø¿±‚
-		clearRecordLoad();
-
-		// ∆˘∆Æ ª˝º∫
-		{
-			ZeroMemory(&lf, sizeof(LOGFONT)); // LOGFONT ±∏¡∂√º √ ±‚»≠
-
-			// ∆˘∆Æ º”º∫ º≥¡§
-			lf.lfHeight = -30; // ∆˘∆Æ ≥Ù¿Ã (≥Ì∏Æ ¥‹¿ß, ¿Ωºˆ∏È πÆ¿⁄ ºø ≥Ù¿Ã ¡ˆ¡§)
-			// æ‡ 30pt ≈©±‚∏¶ ≥™≈∏≥¿¥œ¥Ÿ.
-			lf.lfWeight = FW_BOLD; // ±Ω±‚: ±Ω∞‘ (FW_NORMAL, FW_LIGHT, FW_BLACK µÓ)
-			lf.lfCharSet = DEFAULT_CHARSET; // πÆ¿⁄ ¡˝«’ («—±€¿ª ¿ß«ÿ HANGUL_CHARSETµµ ∞°¥…)
-			lf.lfItalic = FALSE; // ±‚øÔ¿”≤√ (TRUE/FALSE)
-			lf.lfUnderline = FALSE; // πÿ¡Ÿ (TRUE/FALSE)
-			lf.lfStrikeOut = FALSE; // √Îº“º± (TRUE/FALSE)
-			// ∆˘∆Æ ∆–π–∏Æ (PitchAndFamily)¥¬ ∫∏≈Î DEFAULT_PITCH | FF_DONTCARE ∂«¥¬ FF_SWISS µÓ
-			// lf.lfPitchAndFamily = DEFAULT_PITCH | FF_SWISS;
-
-			// ∆˘∆Æ ¿Ã∏ß º≥¡§ (π›µÂΩ√ º≥ƒ°µ» ∆˘∆Æø©æﬂ «’¥œ¥Ÿ)
-			// _tcscpy_s¥¬ ¿Ø¥œƒ⁄µÂ/∏÷∆ºπŸ¿Ã∆Æ πÆ¿⁄ø≠ø° ∏µŒ æ»¿¸«œ∞‘ ªÁøÎ
-			_tcscpy_s(lf.lfFaceName, LF_FACESIZE, _T("∏º¿∫ ∞ÌµÒ"));
-			// ∂«¥¬ L"∏º¿∫ ∞ÌµÒ" (øÕ¿ÃµÂ πÆ¿⁄ø≠ ∏Æ≈Õ∑≤)
-
-			// ∆˘∆Æ ª˝º∫
-			g_hCustomFont = CreateFontIndirect(&lf);
-
-			if (g_hCustomFont == NULL) {
-				// ∆˘∆Æ ª˝º∫ Ω«∆– Ω√ ø°∑Ø √≥∏Æ (øπ: MessageBox)
-				MessageBox(hWnd, _T("∆˘∆Æ ª˝º∫ Ω«∆–!"), _T("ø¿∑˘"), MB_ICONERROR);
-			}
-		}
-		// ∆˘∆Æ ª˝º∫
-		{
-			ZeroMemory(&lf1, sizeof(LOGFONT)); // LOGFONT ±∏¡∂√º √ ±‚»≠
-
-			// ∆˘∆Æ º”º∫ º≥¡§
-			lf1.lfHeight = -100; // ∆˘∆Æ ≥Ù¿Ã (≥Ì∏Æ ¥‹¿ß, ¿Ωºˆ∏È πÆ¿⁄ ºø ≥Ù¿Ã ¡ˆ¡§)
-			// æ‡ 30pt ≈©±‚∏¶ ≥™≈∏≥¿¥œ¥Ÿ.
-			lf1.lfWeight = FW_BOLD; // ±Ω±‚: ±Ω∞‘ (FW_NORMAL, FW_LIGHT, FW_BLACK µÓ)
-			lf1.lfCharSet = DEFAULT_CHARSET; // πÆ¿⁄ ¡˝«’ («—±€¿ª ¿ß«ÿ HANGUL_CHARSETµµ ∞°¥…)
-			lf1.lfItalic = FALSE; // ±‚øÔ¿”≤√ (TRUE/FALSE)
-			lf1.lfUnderline = FALSE; // πÿ¡Ÿ (TRUE/FALSE)
-			lf1.lfStrikeOut = FALSE; // √Îº“º± (TRUE/FALSE)
-			// ∆˘∆Æ ∆–π–∏Æ (PitchAndFamily)¥¬ ∫∏≈Î DEFAULT_PITCH | FF_DONTCARE ∂«¥¬ FF_SWISS µÓ
-			// lf.lfPitchAndFamily = DEFAULT_PITCH | FF_SWISS;
-
-			// ∆˘∆Æ ¿Ã∏ß º≥¡§ (π›µÂΩ√ º≥ƒ°µ» ∆˘∆Æø©æﬂ «’¥œ¥Ÿ)
-			// _tcscpy_s¥¬ ¿Ø¥œƒ⁄µÂ/∏÷∆ºπŸ¿Ã∆Æ πÆ¿⁄ø≠ø° ∏µŒ æ»¿¸«œ∞‘ ªÁøÎ
-			_tcscpy_s(lf1.lfFaceName, LF_FACESIZE, _T("∏º¿∫ ∞ÌµÒ"));
-			// ∂«¥¬ L"∏º¿∫ ∞ÌµÒ" (øÕ¿ÃµÂ πÆ¿⁄ø≠ ∏Æ≈Õ∑≤)
-
-			// ∆˘∆Æ ª˝º∫
-			g_hCustomFont1 = CreateFontIndirect(&lf1);
-
-			if (g_hCustomFont1 == NULL) {
-				// ∆˘∆Æ ª˝º∫ Ω«∆– Ω√ ø°∑Ø √≥∏Æ (øπ: MessageBox)
-				MessageBox(hWnd, _T("∆˘∆Æ ª˝º∫ Ω«∆–!"), _T("ø¿∑˘"), MB_ICONERROR);
-			}
-		}
-		{
-			ZeroMemory(&lf2, sizeof(LOGFONT)); // LOGFONT ±∏¡∂√º √ ±‚»≠
-
-			// ∆˘∆Æ º”º∫ º≥¡§
-			lf2.lfHeight = -100; // ∆˘∆Æ ≥Ù¿Ã (≥Ì∏Æ ¥‹¿ß, ¿Ωºˆ∏È πÆ¿⁄ ºø ≥Ù¿Ã ¡ˆ¡§)
-			// æ‡ 30pt ≈©±‚∏¶ ≥™≈∏≥¿¥œ¥Ÿ.
-			lf2.lfWeight = FW_BOLD; // ±Ω±‚: ±Ω∞‘ (FW_NORMAL, FW_LIGHT, FW_BLACK µÓ)
-			lf2.lfCharSet = DEFAULT_CHARSET; // πÆ¿⁄ ¡˝«’ («—±€¿ª ¿ß«ÿ HANGUL_CHARSETµµ ∞°¥…)
-			lf2.lfItalic = FALSE; // ±‚øÔ¿”≤√ (TRUE/FALSE)
-			lf2.lfUnderline = FALSE; // πÿ¡Ÿ (TRUE/FALSE)
-			lf2.lfStrikeOut = FALSE; // √Îº“º± (TRUE/FALSE)
-			// ∆˘∆Æ ∆–π–∏Æ (PitchAndFamily)¥¬ ∫∏≈Î DEFAULT_PITCH | FF_DONTCARE ∂«¥¬ FF_SWISS µÓ
-			// lf.lfPitchAndFamily = DEFAULT_PITCH | FF_SWISS;
-
-			// ∆˘∆Æ ¿Ã∏ß º≥¡§ (π›µÂΩ√ º≥ƒ°µ» ∆˘∆Æø©æﬂ «’¥œ¥Ÿ)
-			// _tcscpy_s¥¬ ¿Ø¥œƒ⁄µÂ/∏÷∆ºπŸ¿Ã∆Æ πÆ¿⁄ø≠ø° ∏µŒ æ»¿¸«œ∞‘ ªÁøÎ
-			_tcscpy_s(lf2.lfFaceName, LF_FACESIZE, _T("∏º¿∫ ∞ÌµÒ"));
-			// ∂«¥¬ L"∏º¿∫ ∞ÌµÒ" (øÕ¿ÃµÂ πÆ¿⁄ø≠ ∏Æ≈Õ∑≤)
-
-			// ∆˘∆Æ ª˝º∫
-			g_hCustomFont2 = CreateFontIndirect(&lf2);
-
-			if (g_hCustomFont2 == NULL) {
-				// ∆˘∆Æ ª˝º∫ Ω«∆– Ω√ ø°∑Ø √≥∏Æ (øπ: MessageBox)
-				MessageBox(hWnd, _T("∆˘∆Æ ª˝º∫ Ω«∆–!"), _T("ø¿∑˘"), MB_ICONERROR);
-			}
-		}
-
-		stageClearBox.left = 240;
-		stageClearBox.top = 100;
-		stageClearBox.right = 1240;
-		stageClearBox.bottom = 700;
-		break;
-
-	case WM_PAINT:
-		hDC = BeginPaint(hWnd, &ps);
-
-		mDC = CreateCompatibleDC(hDC); //--- ∏ﬁ∏∏Æ DC ∏∏µÈ±‚
-		hBitmap = CreateCompatibleBitmap(hDC, clientRect.right, clientRect.bottom); //--- ∏ﬁ∏∏Æ DCøÕ ø¨∞·«“ ∫Ò∆Æ∏  ∏∏µÈ±‚
-		SelectObject(mDC, (HBITMAP)hBitmap);
-		FillRect(mDC, &clientRect, (HBRUSH)GetStockObject(WHITE_BRUSH));
-
-		uiDC = CreateCompatibleDC(hDC);
-		stageDC = CreateCompatibleDC(hDC);
-
-		if (gamestart) {
-			GetClientRect(hWnd, &clientRect);
-			// ∞›¿⁄ ±◊∏Æ±‚
-			for (int y = 0; y <= clientRect.bottom; y += gridSpacing) {
-				MoveToEx(mDC, 0, y, NULL);
-				LineTo(mDC, clientRect.right, y);
-			}
-			for (int x = 0; x <= clientRect.right; x += gridSpacing) {
-				MoveToEx(mDC, x, 0, NULL);
-				LineTo(mDC, x, clientRect.bottom);
-			}
-
-			// Ω∫≈◊¿Ã¡ˆ ±◊∏Æ±‚
-			DrawStage(mDC);
-
-			//«√∑π¿ÃæÓ ø¯ ±◊∏Æ±‚
-			{
-				if(doubleJumpMode)
-					hBrush = CreateSolidBrush(RGB(100, 30, 30));
-				else
-					hBrush = CreateSolidBrush(RGB(15, 255, 80));
-				oldBrush = (HBRUSH)SelectObject(mDC, hBrush);
-				Ellipse(mDC, playerX - playerSize, playerY - playerSize, playerX + playerSize, playerY + playerSize);
-				SelectObject(mDC, oldBrush);
-				DeleteObject(hBrush);
-			}
-
-			if (stageClear) { // Ω∫≈◊¿ÃæÓ ≈¨∏ÆæÓ Ω√
-				playerMoveStart = false;
-
-				hBrush = CreateSolidBrush(RGB(187, 201, 202));
-				oldBrush = (HBRUSH)SelectObject(mDC, hBrush);
-				RoundRect(mDC, stageClearBox.left, stageClearBox.top, stageClearBox.right, stageClearBox.bottom, 10, 10);
-				SelectObject(mDC, oldBrush);
-				DeleteObject(hBrush);
-
-				// 1. ∆˘∆Æ ¿˚øÎ (WM_CREATEø°º≠ ª˝º∫«— ∆˘∆Æ∏¶ ªÁøÎ)
-				if (g_hCustomFont1) {
-					oldFont = (HFONT)SelectObject(mDC, g_hCustomFont1); // DCø° ∆˘∆Æ º±≈√
-
-					// 2. ≈ÿΩ∫∆Æ ªˆªÛ π◊ πË∞Ê ∏µÂ º≥¡§
-					SetTextColor(mDC, RGB(255, 255, 0)); // ≈ÿΩ∫∆Æ ªˆªÛ¿ª ∆ƒ∂ıªˆ¿∏∑Œ º≥¡§
-					SetBkColor(mDC, RGB(187, 201, 202));      // ≈ÿΩ∫∆Æ πË∞Ê¿ª ≈ı∏Ì«œ∞‘ º≥¡§
-
-					// 3. ≈ÿΩ∫∆Æ √‚∑¬
-					TextOut(mDC, 400, 150, L"STAGE CLEAR", lstrlen(L"STAGE CLEAR"));
-
-					// ¥ŸΩ√ ø¯∑°¿« ∆˘∆Æ (g_hCustomFont)∏¶ ªÁøÎ«œ±‚ ¿¸ ªÛ≈¬∑Œ µ«µπ∏≥¥œ¥Ÿ.
-					SelectObject(mDC, oldFont); // √≥¿Ω º±≈√«ﬂ¥¯ ∆˘∆Æ(g_hCustomFont)∏¶ ªÁøÎ«œ±‚ ¿¸ ªÛ≈¬∑Œ µ«µπ∏≤
-				}
-
-				SelectObject(uiDC, retry); // ¥ŸΩ√«œ±‚ πˆ∆∞
-				BitBlt(mDC,retryRT.left, retryRT.top, retryRT.right, retryRT.bottom,uiDC,0,0,SRCCOPY);
-				SelectObject(uiDC, home); // »® πˆ∆∞
-				BitBlt(mDC, homeRT.left, homeRT.top, homeRT.right, homeRT.bottom, uiDC, 0, 0, SRCCOPY);
-				if (stage < 5) {
-					SelectObject(uiDC, nextStage); // ¥Ÿ¿Ω Ω∫≈◊¿Ã¡ˆ πˆ∆∞
-					BitBlt(mDC, nextStageRT.left, nextStageRT.top, nextStageRT.right, nextStageRT.bottom, uiDC, 0, 0, SRCCOPY);
-				}
-			}
-
-		}
-		else if (not gamestart and stageManager) {
-			hBrush = CreateSolidBrush(RGB(140, 238, 238));
-			oldBrush = (HBRUSH) SelectObject(mDC, hBrush);
-			FillRect(mDC, &clientRect, hBrush);
-			SelectObject(mDC, oldBrush);
-			DeleteObject(hBrush);
-
-			for (int i = 0; i < 5; i++) {
-				SelectObject(stageDC, stageBitmap[i]);
-				stageBitRect[i].left = 15 + i * 300;
-				stageBitRect[i].top = 150;
-				stageBitRect[i].right = 265 + i * 300;
-				stageBitRect[i].bottom = 650;
-				BitBlt(mDC, stageBitRect[i].left, stageBitRect[i].top, stageBitRect[i].right, stageBitRect[i].bottom, stageDC, 0, 0, SRCCOPY);
-
-				if (stageCleared[i]) {
-					SetBkColor(mDC, RGB(140, 238, 238));
-					TextOut(mDC, (stageBitRect[i].left + stageBitRect[i].right) / 2 - 40, stageBitRect[i].top - 50, L"Stage Cleared", _tcslen(L"Stage Cleared"));
-				}
-			}
-		}
-		else if (not gamestart and stage == 0) {
-			SelectObject(uiDC, menuAni[menuAniNum]); //--- 4) ∫Ò∆Æ∏  º±≈√«œ±‚
-			//BitBlt(mDC, 0, 0, clientRect.right, clientRect.bottom, uiDC, 0, 0, SRCCOPY);
-			StretchBlt(mDC, 0, 0, clientRect.right, clientRect.bottom, uiDC, 0, 0, 1500, 560, SRCCOPY);
-
-			//ui button
-			SelectObject(uiDC, buttonUI[buttonNum[0]]); //--- 4) ∫Ò∆Æ∏  º±≈√«œ±‚
-			TransparentBlt(mDC, 650, 300, 196, 82, uiDC, 0, 0, 96, 32, RGB(255,255,255));
-
-			SelectObject(uiDC, buttonUI[buttonNum[1]]); //--- 4) ∫Ò∆Æ∏  º±≈√«œ±‚
-			TransparentBlt(mDC, 650, 450, 196, 82, uiDC, 0, 0, 96, 32, RGB(255, 255, 255));
-
-			// 1. ∆˘∆Æ ¿˚øÎ (WM_CREATEø°º≠ ª˝º∫«— ∆˘∆Æ∏¶ ªÁøÎ)
-			if (g_hCustomFont) {
-				oldFont = (HFONT)SelectObject(mDC, g_hCustomFont); // DCø° ∆˘∆Æ º±≈√
-
-				// 2. ≈ÿΩ∫∆Æ ªˆªÛ π◊ πË∞Ê ∏µÂ º≥¡§
-				SetTextColor(mDC, RGB(0, 0, 255)); // ≈ÿΩ∫∆Æ ªˆªÛ¿ª ∆ƒ∂ıªˆ¿∏∑Œ º≥¡§
-				SetBkColor(mDC, RGB(199,199,199));      // ≈ÿΩ∫∆Æ πË∞Ê¿ª ≈ı∏Ì«œ∞‘ º≥¡§
-
-				// 3. ≈ÿΩ∫∆Æ √‚∑¬
-				TextOut(mDC, 700, 320, L"START", lstrlen(L"START"));
-
-				TextOut(mDC, 720, 470, L"EXIT", lstrlen(L"EXIT"));
-
-
-				//≈ÿΩ∫∆Æ ªˆªÛ ∫Ø∞Ê (øπΩ√)
-				SetTextColor(mDC, RGB(0, 0, 0)); // √ ∑œªˆ ∞Ëø≠ (15,255,80 = #0FFF50)
-				SetBkColor(mDC, RGB(140, 238, 238));      // ≈ÿΩ∫∆Æ πË∞Ê¿ª ≈ı∏Ì«œ∞‘ º≥¡§
-				LPCTSTR text2 = _T("Tang Tang Ball");
-				TextOut(mDC, 400, 100, text2, _tcslen(text2));
-
-				// ¥ŸΩ√ ø¯∑°¿« ∆˘∆Æ (g_hCustomFont)∏¶ ªÁøÎ«œ±‚ ¿¸ ªÛ≈¬∑Œ µ«µπ∏≥¥œ¥Ÿ.
-				SelectObject(mDC, oldFont); // √≥¿Ω º±≈√«ﬂ¥¯ ∆˘∆Æ(g_hCustomFont)∏¶ ªÁøÎ«œ±‚ ¿¸ ªÛ≈¬∑Œ µ«µπ∏≤
-			}
-			// 1. ∆˘∆Æ ¿˚øÎ (WM_CREATEø°º≠ ª˝º∫«— ∆˘∆Æ∏¶ ªÁøÎ)
-			if (g_hCustomFont2) {
-				oldFont = (HFONT)SelectObject(mDC, g_hCustomFont2); // DCø° ∆˘∆Æ º±≈√
-
-				SetTextColor(mDC, RGB(0, 0, 0)); // √ ∑œªˆ ∞Ëø≠ (15,255,80 = #0FFF50)
-				SetBkColor(mDC, RGB(140, 238, 238));      // ≈ÿΩ∫∆Æ πË∞Ê¿ª ≈ı∏Ì«œ∞‘ º≥¡§
-				LPCTSTR text2 = _T("Tang Tang Ball");
-				TextOut(mDC, 365, 100, text2, _tcslen(text2));
-
-				// ¥ŸΩ√ ø¯∑°¿« ∆˘∆Æ (g_hCustomFont)∏¶ ªÁøÎ«œ±‚ ¿¸ ªÛ≈¬∑Œ µ«µπ∏≥¥œ¥Ÿ.
-				SelectObject(mDC, oldFont); // √≥¿Ω º±≈√«ﬂ¥¯ ∆˘∆Æ(g_hCustomFont)∏¶ ªÁøÎ«œ±‚ ¿¸ ªÛ≈¬∑Œ µ«µπ∏≤
-			}
-			else {
-				// g_hCustomFont∞° NULL¿Œ ∞ÊøÏ (∆˘∆Æ ª˝º∫ Ω«∆– µÓ)
-				LPCTSTR errorText = _T("∆˘∆Æ∏¶ ∑ŒµÂ«“ ºˆ æ¯Ω¿¥œ¥Ÿ. ±‚∫ª ∆˘∆Æ∑Œ «•Ω√µÀ¥œ¥Ÿ.");
-				TextOut(mDC, 50, 50, errorText, _tcslen(errorText));
-			}
-		}
-		
-		BitBlt(hDC, 0, 0, clientRect.right, clientRect.bottom, mDC, 0, 0, SRCCOPY);
-
-		DeleteDC(stageDC); // ª˝º∫«— Ω∫≈◊¿Ã¡ˆ ∏ﬁ∏∏Æ DC ªË¡¶
-		DeleteDC(uiDC); //--- ª˝º∫«— ∏ﬁ∏∏Æ DC ªË¡¶
-		DeleteDC(mDC); //--- ª˝º∫«— ∏ﬁ∏∏Æ DC ªË¡¶
-		DeleteObject(hBitmap);
-
-
-		EndPaint(hWnd, &ps);
-		break;
-
-	case WM_CHAR:
-		switch (wParam) {
-		case 'r':
-			if (gamestart) {
-				playerMoveStart = false;
-				doubleJumpMode = false;
-				stageClear = false;
-				mouseX = playerX = stageStartPoint.x;
-				mouseY = playerY = stageStartPoint.y;
-				mapDelete();
-				mapLoad();
-				playerJumpStartY = playerY + playerSize - 3;
-				playerJumpHeight = playerJumpStartY - gridSpacing * 2;
-			}
-			break;
-
-		case 'o':
-			LMBHold = false;
-			RMBHold = false;
-			DialogBox(g_hInst, MAKEINTRESOURCE(IDD_DIALOG1), hWnd, (DLGPROC)mapTool);
-			break;
-
-		case VK_ESCAPE:
-			gamestart = false;
-			stageManager = false;
-			LMBHold = false;
-			RMBHold = false;
-			SetBlockTypeSelect = false;
-			playerPointSet = false;
-			blockDeleteMode = false;
-			stageClear = false;
-			if (stage != 0)
-				mapDelete();
-			stage = 0;
-			KillTimer(hWnd, 1);
-			KillTimer(hWnd, 3);
-
-
-			// πŸ≈¡»≠∏È æ÷¥œ∏ﬁ¿Ãº« ≈∏¿Ã∏” Ω√¿€
-			SetTimer(hWnd, 2, aniTimerSpeed, (TIMERPROC)menuAniTimer);
-			break;
-		}
-	
-		InvalidateRect(hWnd, NULL, false);
-		break;
-
-	case WM_LBUTTONDOWN:
-		mouseX = LOWORD(lParam);
-		mouseY = HIWORD(lParam);
-		if (not gamestart and stage == 0)
-		{
-			if (mouseX > 650 and mouseX < 846 and mouseY > 300 and mouseY < 382)
-			{
-				PlaySound(L"ButtonSound.wav", NULL, SND_ASYNC);
-				buttonNum[0] = 1;
-			}
-			else if (mouseX > 650 and mouseX < 846 and mouseY > 450 and mouseY < 532)
-			{
-				PlaySound(L"ButtonSound.wav", NULL, SND_ASYNC);
-				buttonNum[1] = 1;
-			}
-		}
-		else if (not LMBHold and (GetAsyncKeyState(VK_RBUTTON) & 0x8000)) {
-			playerMoveStart = true;
-			LMBHold = true;
-			RightMoving = true;
-		}
-		else if (not LMBHold) {
-			playerMoveStart = true;
-			LMBHold = true;
-		}
-		break;
-
-	case WM_LBUTTONUP:
-		if (not gamestart and stage == 0 and not stageManager) // ∏ﬁ¿Œ ∏ﬁ¥∫
-		{
-			if (mouseX > 650 and mouseX < 846 and mouseY > 300 and mouseY < 382) // Ω√¿€ πˆ∆∞
-			{
-				buttonNum[0] = 0;
-				stageManager = true;
-				KillTimer(hWnd, 2);
-			}
-			else if (mouseX > 650 and mouseX < 846 and mouseY > 450 and mouseY < 532) // ¡æ∑· πˆ∆∞
-			{
-				clearRecordSave();
-				buttonNum[1] = 0;
-				KillTimer(hWnd, 1);
-				KillTimer(hWnd, 2);
-				KillTimer(hWnd, 3);
-				PostQuitMessage(0);
-				return 0;
-				break;
-			}
-			
-		}
-		else if (stageClear) {
-			POINT pt{ mouseX, mouseY };
-			if (PtInRect(&retryRT, pt)) { // ¥ŸΩ√«œ±‚ πˆ∆∞
-				PlaySound(L"ButtonSound.wav", NULL, SND_ASYNC);
-				playerMoveStart = false;
-				doubleJumpMode = false;
-				stageManager = false;
-				LMBHold = false;
-				SetBlockTypeSelect = false;
-				playerPointSet = false;
-				blockDeleteMode = false;
-				mouseX = playerX = stageStartPoint.x;
-				mouseY = playerY = stageStartPoint.y;
-				mapDelete();
-				mapLoad();
-
-				stageClear = false;
-			}
-			else if (PtInRect(&homeRT, pt)) { // »® πˆ∆∞
-				PlaySound(L"ButtonSound.wav", NULL, SND_ASYNC);
-				gamestart = false;
-				doubleJumpMode = false;
-				stageManager = false;
-				LMBHold = false;
-				SetBlockTypeSelect = false;
-				playerPointSet = false;
-				blockDeleteMode = false;
-				stageClear = false;
-				if (stage != 0)
-					mapDelete();
-				stage = 0;
-				KillTimer(hWnd, 1);
-				KillTimer(hWnd, 3);
-
-				// πŸ≈¡»≠∏È æ÷¥œ∏ﬁ¿Ãº« ≈∏¿Ã∏” Ω√¿€
-				SetTimer(hWnd, 2, aniTimerSpeed, (TIMERPROC)menuAniTimer);
-				
-			}
-			else if (PtInRect(&nextStageRT, pt) and stage < 5) { // ¥Ÿ¿Ω Ω∫≈◊¿Ã¡ˆ πˆ∆∞
-				PlaySound(L"ButtonSound.wav", NULL, SND_ASYNC);
-				stageManager = false;
-				doubleJumpMode = false;
-				LMBHold = false;
-				SetBlockTypeSelect = false;
-				playerPointSet = false;
-				blockDeleteMode = false;
-				mapDelete();
-				if(stage < 5)
-					stage++;
-				mapLoad();
-				playerX = stageStartPoint.x;
-				playerY = stageStartPoint.y;
-				SetTimer(hWnd, 1, moveTimerSpeed, (TIMERPROC)MoveTimer);
-
-				stageClear = false;
-			}
-		}
-		else if (stageManager and not gamestart) {
-
-			POINT pt{ mouseX, mouseY };
-			
-			for (int i = 0; i < 5; i++) {
-				if (PtInRect(&stageBitRect[i], pt)) {
-					stageManager = false;
-					gamestart = true;
-					PlaySound(L"ButtonSound.wav", NULL, SND_ASYNC);
-					stage = i + 1;
-
-					playerX = stageStartPoint.x;
-					playerY = stageStartPoint.y;
-
-					mapLoad(); // ∏  ∫“∑Øø¿±‚
-
-					SetTimer(hWnd, 1, moveTimerSpeed, (TIMERPROC)MoveTimer);
-					SetTimer(hWnd, 3, 100, (TIMERPROC)checkStageClear);
-				}
-			}
-		}
-		else if (LMBHold) {
-			LMBHold = false;
-		}
-		InvalidateRect(hWnd, NULL, false);
-		break;
-
-	case WM_RBUTTONUP:
-		if (RMBHold) {
-			RMBHold = false;
-		}
-		break;
-
-	case WM_RBUTTONDOWN: // ∫Ì∑∞ º≥ƒ°«œ±‚ 
-		if (not RMBHold and (GetAsyncKeyState(VK_LBUTTON) & 0x8000) and not SetBlockTypeSelect and not playerPointSet and not blockDeleteMode) {
-			playerMoveStart = true;
-			RMBHold = true;
-			RightMoving = false;
-		}
-		else if (not RMBHold and not SetBlockTypeSelect and not playerPointSet and not blockDeleteMode) {
-			playerMoveStart = true;
-			RMBHold = true;
-		}
-		else if (SetBlockTypeSelect) { // º≥ƒ° ∫Ì∑∞ º±≈√µ» ∞ÊøÏø°∏∏
-			playerMoveStart = false;
-			LMBHold = false;
-			RMBHold = false;
-			int x = LOWORD(lParam);
-			int y = HIWORD(lParam);
-			x -= x % gridSpacing;
-			y -= y % gridSpacing;
-			Block* p = firstBlockPointer;
-			bool alreadySet = false; // ¡ﬂ∫π ∞ÀªÁø° ∞…∏Æ∏È º≥ƒ° æ» «œ∞‘
-			for (int i = 0; i < BlockCnt; i++) { // ¿ÃπÃ º≥ƒ°µ» ∫Ì∑∞ ¿÷¥¬¡ˆ ∞ÀªÁ
-				if (p != nullptr) {
-					if (x == p->rt.left and y == p->rt.top) {
-						alreadySet = true;
-						break;
-					}
-					p = p->next;
-				}
-			}
-			if (not alreadySet) {
-				Block* newP = new Block;
-				p = firstBlockPointer;
-			
-				if (p != nullptr) { // 2∞≥ ¿ÃªÛ¿« ∫Ì∑∞ ª˝º∫¿œ ∂ß
-					while (p->next != nullptr and p->next != firstBlockPointer)
-						p = p->next;
-					p->next = newP;
-				}
-				else // √π ∫Ì∑∞ ª˝º∫¿œ ∂ß
-					p = firstBlockPointer = newP;
-				newP->prev = p;
-				newP->next = firstBlockPointer;
-				firstBlockPointer->prev = newP;
-				newP->BlockType = SetBlockType;
-				newP->rt.left = x;
-				if (SetBlockType == BlockType_Thorn)
-					newP->rt.top = y + gridSpacing / 2;
-				else
-					newP->rt.top = y;
-				newP->rt.right = x + gridSpacing;
-				newP->rt.bottom = y + gridSpacing;
-				if (SetBlockType == BlockType_Star) {
-					starCnt++;
-					newP->rt.left = x + gridSpacing / 4;
-					newP->rt.top = y + gridSpacing / 4;
-					newP->rt.right = x + gridSpacing - gridSpacing / 4;
-					newP->rt.bottom = y + gridSpacing - gridSpacing / 4;
-				}
-				BlockCnt++;
-				InvalidateRect(hWnd, NULL, false);
-			}
-		}
-		else if (playerPointSet) {
-			playerMoveStart = false;
-			int x = LOWORD(lParam);
-			int y = HIWORD(lParam);
-			x -= x % gridSpacing;
-			y -= y % gridSpacing;
-			stageStartPoint.x = playerX = x + gridSpacing / 2;
-			stageStartPoint.y = playerY = y + gridSpacing / 2;
-			playerDropping = true; // ¿ßƒ° º≥¡§«œ∏È ¿œ¥‹ π´¡∂∞« ≥´«œ
-			playerPointSet = false;
-			InvalidateRect(hWnd, NULL, false);
-		}
-		else if (blockDeleteMode) {
-			playerMoveStart = false;
-			POINT mpt;
-			mpt.x = LOWORD(lParam);
-			mpt.y = HIWORD(lParam);
-
-
-			Block* p = firstBlockPointer;
-			for (int i = 0; i < BlockCnt; i++) {
-				if (PtInRect(&p->rt, mpt)) {
-					if (p->BlockType == BlockType_Star)
-						starCnt--;
-					blockDelete(p);
-					break;
-				}
-
-				p = p->next;
-			}
-
-			InvalidateRect(hWnd, NULL, false);
-		}
-		break;
-
-	case WM_DESTROY:
-		clearRecordSave();
-		KillTimer(hWnd, 1);
-		KillTimer(hWnd, 2);
-		KillTimer(hWnd, 3);
-		PostQuitMessage(0);
-		return 0;
-		break;
-	}
-
-	return (DefWindowProc(hWnd, iMessage, wParam, lParam));
-}
-
-void CALLBACK MoveTimer(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
-{
-
-	Block* p = firstBlockPointer;
-	RECT temp{};
-	// x ¿Ãµø
-	for (int i = 0; i < BlockCnt; i++) { 
-		if (playerRT.left >= p->rt.left and playerRT.left <= p->rt.right and playerY >= p->rt.top and playerY <= p->rt.bottom 
-			and p->BlockType != BlockType_Star and p->BlockType != BlockType_DoubleJump) { // «√∑π¿ÃæÓ øﬁ¬  »˜∆Æπ⁄Ω∫∞° ∫Ì∑∞≥ª∫Œ∑Œ µÈæÓø»
-			if (p->BlockType != BlockType_UpDown) {
-				playerX += playerSpeed * 0.7;
-			}
-			break;
-		}
-		else if (playerRT.right >= p->rt.left and playerRT.right <= p->rt.right and playerY >= p->rt.top and playerY <= p->rt.bottom 
-			and p->BlockType != BlockType_Star and p->BlockType != BlockType_DoubleJump) { // «√∑π¿ÃæÓ ø¿∏•¬  »˜∆Æπ⁄Ω∫∞° ∫Ì∑∞≥ª∫Œ∑Œ µÈæÓø»
-			if (p->BlockType != BlockType_UpDown) {
-				playerX -= playerSpeed * 0.7;
-			}
-			break;
-		}
-		else if (playerRT.left >= p->rt.left and playerRT.left <= p->rt.right and playerY >= p->rt.top and playerY <= p->rt.bottom and 
-			(p->BlockType == BlockType_Star or p->BlockType == BlockType_DoubleJump)) { // «√∑π¿ÃæÓ øﬁ¬  »˜∆Æπ⁄Ω∫∞° ∫Ì∑∞≥ª∫Œ∑Œ µÈæÓø»
-			if (p->BlockType == BlockType_DoubleJump) { // ¥ı∫Ì ¡°«¡ æ∆¿Ã≈€ ∏‘¿Ω
-				if (RMBHold and not LMBHold) { // øÏ√¯ πÊ«‚ ¿Ãµø
-					playerX += playerSpeed * 0.7;
-				}
-				else if (LMBHold and not RMBHold) { // ¡¬√¯¿∏∑Œ ¿Ãµø 
-					playerX -= playerSpeed * 0.7;
-				}
-				else if (LMBHold and RMBHold and doubleJumpMode) { // ¥ı∫Ì ¡°«¡ ∏µÂ∂Û∏È ¥ı∫Ì ¡°«¡, æ∆¥—µ• µ—¥Ÿ ¥©∏£∞Ì ¿÷¿∏∏È x √‡ ¿Ãµø æ¯¿Ω
-					playerDropping = false;
-					PlaySound(L"DefaultJumpSound.wav", NULL, SND_ASYNC);
-					playerJumpStartY = playerY + playerSize;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 3;
-					doubleJumpMode = false;
-					if (RightMoving) { // øÏ√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX += playerSpeed * 0.7;
-					}
-					else if (not RightMoving) { // ¡¬√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX -= playerSpeed * 0.7;
-					}
-				}
-				Block* temp = p;
-				p = p->prev;
-				blockDelete(temp);
-				doubleJumpMode = true;
-			}
-			else if (p->BlockType == BlockType_Star) { // ∫∞ ∏‘¿Ω
-				PlaySound(L"StarSound.wav", NULL, SND_ASYNC);
-				if (RMBHold and not LMBHold) { // øÏ√¯ πÊ«‚ ¿Ãµø
-					playerX += playerSpeed * 0.7;
-				}
-				else if (LMBHold and not RMBHold) { // ¡¬√¯¿∏∑Œ ¿Ãµø 
-					playerX -= playerSpeed * 0.7;
-				}
-				else if (LMBHold and RMBHold and doubleJumpMode) { // ¥ı∫Ì ¡°«¡ ∏µÂ∂Û∏È ¥ı∫Ì ¡°«¡, æ∆¥—µ• µ—¥Ÿ ¥©∏£∞Ì ¿÷¿∏∏È x √‡ ¿Ãµø æ¯¿Ω
-					playerDropping = false;
-					PlaySound(L"DefaultJumpSound.wav", NULL, SND_ASYNC);
-					playerJumpStartY = playerY + playerSize;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 3;
-					doubleJumpMode = false;
-					if (RightMoving) { // øÏ√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX += playerSpeed * 0.7;
-					}
-					else if (not RightMoving) { // ¡¬√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX -= playerSpeed * 0.7;
-					}
-				}
-				Block* temp = p;
-				p = p->prev;
-				blockDelete(temp);
-				starCnt--;
-			}
-			break;
-		}
-		else if (playerRT.right >= p->rt.left and playerRT.right <= p->rt.right and playerY >= p->rt.top and playerY <= p->rt.bottom 
-			and (p->BlockType == BlockType_Star or p->BlockType == BlockType_DoubleJump)) { // «√∑π¿ÃæÓ ø¿∏•¬  »˜∆Æπ⁄Ω∫∞° ∫Ì∑∞≥ª∫Œ∑Œ µÈæÓø»
-			if (p->BlockType == BlockType_DoubleJump) { // ¥ı∫Ì ¡°«¡ æ∆¿Ã≈€ ∏‘¿Ω
-				if (RMBHold and not LMBHold) { // øÏ√¯ πÊ«‚ ¿Ãµø
-					playerX += playerSpeed * 0.7;
-				}
-				else if (LMBHold and not RMBHold) { // ¡¬√¯¿∏∑Œ ¿Ãµø 
-					playerX -= playerSpeed * 0.7;
-				}
-				else if (LMBHold and RMBHold and doubleJumpMode) { // ¥ı∫Ì ¡°«¡ ∏µÂ∂Û∏È ¥ı∫Ì ¡°«¡, æ∆¥—µ• µ—¥Ÿ ¥©∏£∞Ì ¿÷¿∏∏È x √‡ ¿Ãµø æ¯¿Ω
-					playerDropping = false;
-					PlaySound(L"DefaultJumpSound.wav", NULL, SND_ASYNC);
-					playerJumpStartY = playerY + playerSize;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 3;
-					doubleJumpMode = false;
-					if (RightMoving) { // øÏ√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX += playerSpeed * 0.7;
-					}
-					else if (not RightMoving) { // ¡¬√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX -= playerSpeed * 0.7;
-					}
-				}
-				Block* temp = p;
-				p = p->prev;
-				blockDelete(temp);
-				doubleJumpMode = true;
-			}
-			else if (p->BlockType == BlockType_Star) { // ∫∞ ∏‘¿Ω
-				PlaySound(L"StarSound.wav", NULL, SND_ASYNC);
-				if (RMBHold and not LMBHold) { // øÏ√¯ πÊ«‚ ¿Ãµø
-					playerX += playerSpeed * 0.7;
-				}
-				else if (LMBHold and not RMBHold) { // ¡¬√¯¿∏∑Œ ¿Ãµø 
-					playerX -= playerSpeed * 0.7;
-				}
-				else if (LMBHold and RMBHold and doubleJumpMode) { // ¥ı∫Ì ¡°«¡ ∏µÂ∂Û∏È ¥ı∫Ì ¡°«¡, æ∆¥—µ• µ—¥Ÿ ¥©∏£∞Ì ¿÷¿∏∏È x √‡ ¿Ãµø æ¯¿Ω
-					playerDropping = false;
-					PlaySound(L"DefaultJumpSound.wav", NULL, SND_ASYNC);
-					playerJumpStartY = playerY + playerSize;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 3;
-					doubleJumpMode = false;
-					if (RightMoving) { // øÏ√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX += playerSpeed * 0.7;
-					}
-					else if (not RightMoving) { // ¡¬√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-						playerX -= playerSpeed * 0.7;
-					}
-				}
-				Block* temp = p;
-				p = p->prev;
-				blockDelete(temp);
-				starCnt--;
-			}
-			break;
-		}
-		else if (i == BlockCnt - 1) { // ∏µÁ ∫Ì∑∞∞˙ √Êµπ æ» «‘
-			if (RMBHold and not LMBHold) { // øÏ√¯ πÊ«‚ ¿Ãµø
-				playerX += playerSpeed * 0.7;
-			}
-			else if (LMBHold and not RMBHold) { // ¡¬√¯¿∏∑Œ ¿Ãµø 
-				playerX -= playerSpeed * 0.7;
-			}
-			else if (LMBHold and RMBHold and doubleJumpMode) { // ¥ı∫Ì ¡°«¡ ∏µÂ∂Û∏È ¥ı∫Ì ¡°«¡, æ∆¥—µ• µ—¥Ÿ ¥©∏£∞Ì ¿÷¿∏∏È x √‡ ¿Ãµø æ¯¿Ω
-				playerDropping = false;
-				PlaySound(L"DefaultJumpSound.wav", NULL, SND_ASYNC);
-				playerJumpStartY = playerY + playerSize;
-				playerJumpHeight = playerJumpStartY - gridSpacing * 3;
-				doubleJumpMode = false;
-				if (RightMoving) { // øÏ√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-					playerX += playerSpeed * 0.7;
-				}
-				else if (not RightMoving) { // ¡¬√¯ πÊ«‚ ¥ı∫Ì ¡°«¡
-					playerX -= playerSpeed * 0.7;
-				}
-			}
-		}
-		if (p->next != firstBlockPointer)
-			p = p->next;
-	}
-	// y ¿Ãµø
-	p = firstBlockPointer;
-	if (playerDropping) {
-		playerY += playerSpeed;
-	}
-	else if (not playerDropping) {
-		playerY -= playerSpeed;
-	}
-	for (int i = 0; i < BlockCnt; i++) {
-		if (playerX + playerSize / 4 >= p->rt.left and playerX - playerSize / 4 <= p->rt.right ) { // ∫Ì∑∞∞˙ ∞∞¿∫ ø≠ø° ¿÷¿Ω
-			if (playerDropping and playerY + playerSize >= p->rt.top and playerY + playerSize <= p->rt.bottom and p->BlockType != BlockType_UpDown) { // ∫Ì∑∞∞˙ √Êµπ
-				if (p->BlockType == BlockType_Basic) { // ¿œπ› ∫Ì∑∞∞˙ √Êµπ
-					playerDropping = false;
-					PlaySound(L"DefaultJumpSound.wav", NULL, SND_ASYNC);
-					playerJumpStartY = playerY + playerSize - 3;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 2;
-				}
-				else if (p->BlockType == BlockType_Thorn) { // ∞°Ω√ ∫Ì∑∞∞˙ √Êµπ
-					doubleJumpMode = false;
-					PlaySound(L"DeadSound.wav", NULL, SND_ASYNC);
-					playerX = stageStartPoint.x;
-					playerY = stageStartPoint.y;
-					mapDelete();
-					mapLoad();
-				}
-				else if (p->BlockType == BlockType_Once) { // ¿œ»∏øÎ ∫Ì∑∞∞˙ √Êµπ
-					playerDropping = false;
-					PlaySound(L"OnceBlockSound.wav", NULL, SND_ASYNC);
-					Block* temp = p;
-					p = p->prev;
-					blockDelete(temp);
-					playerJumpStartY = playerY + playerSize - 3;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 2;
-				}
-				else if (p->BlockType == BlockType_Jump) { // ¡°«¡ ∫Ì∑∞∞˙ √Êµπ
-					playerDropping = false;
-					PlaySound(L"JumpBlockSound.wav", NULL, SND_ASYNC);
-					playerJumpStartY = playerY + playerSize - 3;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 3;
-				}
-		
-				break;
-			}
-			else if (not playerDropping and playerY - playerSize >= playerJumpHeight) { // ¡°«¡
-				if (playerY - playerSize <= p->rt.bottom and playerY - playerSize >= p->rt.top 
-					and p->BlockType != BlockType_UpDown and p->BlockType != BlockType_DoubleJump and p->BlockType != BlockType_Star) { // æ˜¥ŸøÓ ∫Ì∑∞¿Ã æ∆¥— ∫Ì∑∞∞˙ ¿ß∑Œ √Êµπ«ÿ ≥´«œ Ω√¿€
-					playerDropping = true;
-				}
-				else if (playerY - playerSize >= p->rt.top and playerY - playerSize <= p->rt.bottom and p->BlockType == BlockType_UpDown) { // ¡°«¡ √÷¥Î ¡ˆ¡°ø°º≠ æ˜¥ŸøÓ ∫Ì∑∞ ∏∏≥≤
-					playerDropping = false;
-					playerJumpStartY = p->rt.top - 3;
-					playerJumpHeight = playerJumpStartY - gridSpacing * 2;
-				}
-			}
-
-			else if (not playerDropping and playerY - playerSize < playerJumpHeight) { // ¡°«¡ øœ∑· »ƒ ¥ŸΩ√ ≥´«œ
-				playerDropping = true;
-			}
-		}
-		else if (not playerDropping and playerY - playerSize < playerJumpHeight) { // ¡°«¡ øœ∑· »ƒ ¥ŸΩ√ ≥´«œ
-			playerDropping = true;
-		}
-
-		if(p->next != firstBlockPointer)
-			p = p->next;
-	}
-
-	if (playerY >= 840 and not SetBlockTypeSelect and not blockDeleteMode and not playerPointSet and not stageClear) { // πŸ¥⁄¿∏∑Œ ∂≥æÓ¡¸
-		playerMoveStart = false;
-		doubleJumpMode = false;
-		PlaySound(L"DeadSound.wav", NULL, SND_ASYNC);
-		playerX = stageStartPoint.x;
-		playerY = stageStartPoint.y;
-		mapDelete();
-		mapLoad();
-		playerJumpStartY = playerY + playerSize - 3;
-		playerJumpHeight = playerJumpStartY - gridSpacing * 2;
-	}
-
-	// «√∑π¿ÃæÓ »˜∆Æπ⁄Ω∫ º≥¡§
-	playerRT.left = playerX - playerSize;
-	playerRT.top = playerY - playerSize;
-	playerRT.right = playerX + playerSize;
-	playerRT.bottom = playerY + playerSize;
-
-	InvalidateRect(hWnd, NULL, false);
-}
-
-void CALLBACK menuAniTimer(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
-{
-	menuAniNum += 1;
-	if (menuAniNum >= 9)
-	{
-		menuAniNum = 0;
-	}
-	InvalidateRect(hWnd, NULL, false);
-}
-
-void CALLBACK checkStageClear(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
-{
-	if (starCnt == 0 and playerMoveStart) { // Ω∫≈◊¿Ã¡ˆø° ≥≤¿∫ ∫∞ æ¯¿Ω
-		PlaySound(L"StageClearSound.wav", NULL, SND_ASYNC);
-		stageClear = true;
-		stageCleared[stage - 1] = true;
-		stageManager = false;
-		doubleJumpMode = false;
-		LMBHold = false;
-		RMBHold = false;
-		SetBlockTypeSelect = false;
-		playerPointSet = false;
-		blockDeleteMode = false;
-	}
-
-	InvalidateRect(hWnd, NULL, false);
-}
-
-BOOL CALLBACK mapTool(HWND hDlg, UINT iMessage, WPARAM wParam, LPARAM lParam)
-{
-	static int radio{BlockType_Basic}; // π´Ωº πˆ∆∞ º±≈√«ﬂ¥¬¡ˆ ¿˙¿Â
-
-	switch (iMessage) {
-	case WM_INITDIALOG:
-		SetBlockType = BlockType_Basic;
-		break;
-
-	case WM_COMMAND:
-		switch (LOWORD(wParam)) {
-		case IDC_RADIO1:
-			radio = BlockType_Basic;
-			break;
-		case IDC_RADIO2:
-			radio = BlockType_Thorn;
-			break;
-		case IDC_RADIO3:
-			radio = BlockType_Once;
-			break;
-		case IDC_RADIO4:
-			radio = BlockType_Jump;
-			break;
-		case IDC_RADIO5:
-			radio = BlockType_Star;
-			break;
-		case IDC_RADIO6:
-			radio = BlockType_DoubleJump;
-			break;
-
-		case IDC_RADIO7:
-			radio = BlockType_UpDown;
-			break;
-
-		case IDC_BUTTON1: // ∏  ¿˙¿Â
-			mapSave();
-			SetBlockTypeSelect = false;
-			blockDeleteMode = false;
-			playerPointSet = false;
-			EndDialog(hDlg, false);
-			break;
-
-		case IDC_BUTTON3: // «√∑π¿ÃæÓ ¿ßƒ° º±≈√
-			playerPointSet = true;
-			blockDeleteMode = false;
-			SetBlockTypeSelect = false;
-			EndDialog(hDlg, false);
-			break;
-
-		case IDOK: // º±≈√«— ∫Ì∑∞
-			SetBlockType = radio;
-			blockDeleteMode = false;
-			SetBlockTypeSelect = true;
-			playerPointSet = false;
-			EndDialog(hDlg, false);
-			break;
-
-		case IDCANCEL:
-			SetBlockTypeSelect = false;
-			blockDeleteMode = true;
-			playerPointSet = false;
-			EndDialog(hDlg, false);
-			break;
-		}
-		break;
-
-	case WM_CLOSE:
-		EndDialog(hDlg, false);
-		break;
-	}
-	return false;
-}
+Ôªø//#include <Windows.h>
+//#include <tchar.h>
+//#include <fstream>
+//#include <mmsystem.h>
+//#include "function.h"
+//#include "resource.h"
+//#include "variable.h"
+//
+//#pragma comment (lib, "msimg32.lib")
+//#pragma comment(lib, "winmm.lib")
+//
+//LPCTSTR lpszClass = L"Window Class Name";
+//LPCTSTR lpszWindowName = L"TangTangBall";
+//
+//LRESULT CALLBACK WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
+//
+//// ÏúàÎèÑÏö∞ ÌÅ¥ÎûòÏä§ Îì±Î°ù Ìï®Ïàò ÏÑ†Ïñ∏
+//ATOM RegisterGameWindow(HINSTANCE hinstance);
+//// Í≤åÏûÑ Ï¥àÍ∏∞Ìôî Ìï®Ïàò -  WndProcÏóêÏÑú CREATE Ï≤òÎ¶¨ Ìò∏Ï∂ú
+//void CleanupGame(HWND hWnd);
+//
+//
+//int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdParam, int nCmdShow)
+//{
+//	HWND hWnd;
+//	MSG Message;
+//	
+//	g_hInst = hInstance;
+//
+//	if (!RegisterGameWindow(hInstance))
+//	{
+//		return 1;
+//	}
+//
+//	hWnd = CreateWindow(lpszClass, lpszWindowName, WS_OVERLAPPEDWINDOW, 0, 0, 1500, 840, NULL, (HMENU)NULL, hInstance, NULL);
+//
+//	ShowWindow(hWnd, nCmdShow);
+//	UpdateWindow(hWnd);
+//
+//	while (GetMessage(&Message, 0, 0, 0)) {
+//		TranslateMessage(&Message);
+//		DispatchMessage(&Message);
+//	}
+//
+//	return Message.wParam;
+//}
+//
+//ATOM RegisterGameWindow(HINSTANCE hInstance)
+//{
+//	WNDCLASSEX WndClass{};
+//
+//	WndClass.cbSize = sizeof(WndClass);
+//	WndClass.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
+//	WndClass.lpfnWndProc = (WNDPROC)WndProc;
+//	WndClass.cbClsExtra = 0;
+//	WndClass.cbWndExtra = 0;
+//	WndClass.hInstance = hInstance;
+//	WndClass.hIcon = LoadIcon(NULL, IDI_APPLICATION);
+//	WndClass.hCursor = LoadCursor(NULL, IDC_ARROW);
+//	WndClass.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
+//	WndClass.lpszMenuName = NULL;
+//	WndClass.lpszClassName = lpszClass;
+//	WndClass.hIconSm = LoadIcon(NULL, IDI_APPLICATION);
+//	
+//	// Îì±Î°ù Í≤∞Í≥ºÎ•º WinMainÏúºÎ°ú Ï†ÑÎã¨
+//	return RegisterClassEx(&WndClass);
+//}
+//
+//
+//
+//LRESULT CALLBACK WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
+//{
+//	PAINTSTRUCT ps;
+//	HDC hDC, mDC, uiDC, stageDC;
+//	HBITMAP hBitmap;
+//	HBRUSH hBrush, oldBrush;
+//	HFONT oldFont;
+//	
+//
+//
+//	switch (iMessage) {
+//	case WM_CREATE:
+//		InitializeGame(hWnd);
+//		break;
+//
+//	case WM_PAINT:
+//		hDC = BeginPaint(hWnd, &ps);
+//
+//		mDC = CreateCompatibleDC(hDC); //--- Î©îÎ™®Î¶¨ DC ÎßåÎì§Í∏∞
+//		hBitmap = CreateCompatibleBitmap(hDC, clientRect.right, clientRect.bottom); //--- Î©îÎ™®Î¶¨ DCÏôÄ Ïó∞Í≤∞Ìï† ÎπÑÌä∏Îßµ ÎßåÎì§Í∏∞
+//		SelectObject(mDC, (HBITMAP)hBitmap);
+//		FillRect(mDC, &clientRect, (HBRUSH)GetStockObject(WHITE_BRUSH));
+//
+//		uiDC = CreateCompatibleDC(hDC);
+//		stageDC = CreateCompatibleDC(hDC);
+//
+//		if (gamestart) {
+//			GetClientRect(hWnd, &clientRect);
+//			// Í≤©Ïûê Í∑∏Î¶¨Í∏∞
+//			DrawGrid(mDC, clientRect);
+//
+//			// Ïä§ÌÖåÏù¥ÏßÄ Í∑∏Î¶¨Í∏∞
+//			DrawStage(mDC);
+//
+//			//ÌîåÎ†àÏù¥Ïñ¥ Ïõê Í∑∏Î¶¨Í∏∞
+//			{
+//				COLORREF playerColor;
+//				if(doubleJumpMode)
+//					 playerColor= RGB(100, 30, 30);
+//				else
+//					playerColor = RGB(15, 255, 80);
+//				DrawPlayer(mDC, playerX, playerY, playerSize, playerColor);
+//			}
+//
+//			if (stageClear) { // Ïä§ÌÖåÏù¥Ïñ¥ ÌÅ¥Î¶¨Ïñ¥ Ïãú
+//				playerMoveStart = false;
+//				DrawStageClear(mDC, uiDC, g_hCustomFont1);
+//			}
+//
+//		}
+//		else if (not gamestart and stageManager) {
+//			DrawStageSelect(mDC, stageDC);
+//		}
+//		else if (not gamestart and stage == 0) {
+//			DrawGameStart(mDC, uiDC, g_hCustomFont, g_hCustomFont2);
+//		}
+//		
+//		BitBlt(hDC, 0, 0, clientRect.right, clientRect.bottom, mDC, 0, 0, SRCCOPY);
+//
+//		DeleteDC(stageDC); // ÏÉùÏÑ±Ìïú Ïä§ÌÖåÏù¥ÏßÄ Î©îÎ™®Î¶¨ DC ÏÇ≠Ï†ú
+//		DeleteDC(uiDC); //--- ÏÉùÏÑ±Ìïú Î©îÎ™®Î¶¨ DC ÏÇ≠Ï†ú
+//		DeleteDC(mDC); //--- ÏÉùÏÑ±Ìïú Î©îÎ™®Î¶¨ DC ÏÇ≠Ï†ú
+//		DeleteObject(hBitmap);
+//
+//
+//		EndPaint(hWnd, &ps);
+//		break;
+//
+//	case WM_CHAR:
+//		switch (wParam) {
+//		case 'r':
+//			if (gamestart) {
+//				playerMoveStart = false;
+//				doubleJumpMode = false;
+//				stageClear = false;
+//				playerX = stageStartPoint.x;
+//				playerY = stageStartPoint.y;
+//				mapDelete();
+//				mapLoad();
+//				playerJumpStartY = playerY + playerSize - 3;
+//				playerJumpHeight = playerJumpStartY - gridSpacing * 2;
+//			}
+//			break;
+//
+//		case 'o':
+//			LMBHold = false;
+//			RMBHold = false;
+//			DialogBox(g_hInst, MAKEINTRESOURCE(IDD_DIALOG1), hWnd, (DLGPROC)mapTool);
+//			break;
+//
+//		case VK_ESCAPE:
+//			ReturnToMenu(hWnd);
+//			break;
+//		}
+//	
+//		InvalidateRect(hWnd, NULL, false);
+//		break;
+//
+//	case WM_LBUTTONDOWN:
+//	case WM_LBUTTONDBLCLK:
+//		MLeftClickDown(hWnd, LOWORD(lParam), HIWORD(lParam));
+//		if (iMessage == WM_LBUTTONDBLCLK)
+//			TryUseDoubleJump();
+//		break;
+//
+//	case WM_LBUTTONUP:
+//		MLeftClickUp(hWnd, LOWORD(lParam), HIWORD(lParam));
+//		break;
+//
+//	case WM_RBUTTONUP:
+//		MRightClickUp(hWnd, LOWORD(lParam), HIWORD(lParam));
+//		break;
+//
+//	case WM_RBUTTONDOWN: 
+//	case WM_RBUTTONDBLCLK:
+//		MRightClickDown(hWnd, LOWORD(lParam), HIWORD(lParam));
+//		if (iMessage == WM_RBUTTONDBLCLK)
+//			TryUseDoubleJump();
+//		break;
+//
+//	case WM_DESTROY:
+//		CleanupGame(hWnd);
+//		PostQuitMessage(0);
+//		return 0;
+//	}
+//
+//	return (DefWindowProc(hWnd, iMessage, wParam, lParam));
+//}
+//
+//
+//
+//void CALLBACK MoveTimer(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
+//{
+//	UpdatePlayerMovement();
+//	InvalidateRect(hWnd, NULL, false);
+//}
+//
+//void CALLBACK menuAniTimer(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
+//{
+//	menuAniNum += 1;
+//	if (menuAniNum >= 9)
+//	{
+//		menuAniNum = 0;
+//	}
+//	InvalidateRect(hWnd, NULL, false);
+//}
+//
+//void CALLBACK checkStageClear(HWND hWnd, UINT uMsg, UINT_PTR idEvent, DWORD dwTime)
+//{
+//	if (starCnt == 0 and playerMoveStart) StageClear();
+//	InvalidateRect(hWnd, NULL, false);
+//}
+//
+//BOOL CALLBACK mapTool(HWND hDlg, UINT iMessage, WPARAM wParam, LPARAM lParam)
+//{
+//	static int radio{BlockType_Basic}; // Î¨¥Ïä® Î≤ÑÌäº ÏÑ†ÌÉùÌñàÎäîÏßÄ Ï†ÄÏû•
+//
+//	switch (iMessage) {
+//	case WM_INITDIALOG:
+//		SetBlockType = BlockType_Basic;
+//		break;
+//
+//	case WM_COMMAND:
+//		switch (LOWORD(wParam)) {
+//		case IDC_RADIO1:
+//			radio = BlockType_Basic;
+//			break;
+//		case IDC_RADIO2:
+//			radio = BlockType_Thorn;
+//			break;
+//		case IDC_RADIO3:
+//			radio = BlockType_Once;
+//			break;
+//		case IDC_RADIO4:
+//			radio = BlockType_Jump;
+//			break;
+//		case IDC_RADIO5:
+//			radio = BlockType_Star;
+//			break;
+//		case IDC_RADIO6:
+//			radio = BlockType_DoubleJump;
+//			break;
+//
+//		case IDC_RADIO7:
+//			radio = BlockType_UpDown;
+//			break;
+//
+//		case IDC_BUTTON1: // Îßµ Ï†ÄÏû•
+//			mapSave();
+//			SetMapEditMode(MapEditMode::None);
+//			EndDialog(hDlg, false);
+//			break;
+//
+//		case IDC_BUTTON3: // ÌîåÎ†àÏù¥Ïñ¥ ÏúÑÏπò ÏÑ†ÌÉù
+//			SetMapEditMode(MapEditMode::SetPlayerPoint);
+//			EndDialog(hDlg, false);
+//			break;
+//
+//		case IDOK: // ÏÑ†ÌÉùÌïú Î∏îÎü≠
+//			SetBlockType = radio;
+//			SetMapEditMode(MapEditMode::PlaceBlock);
+//
+//			EndDialog(hDlg, false);
+//			break;
+//
+//		case IDCANCEL:
+//			SetMapEditMode(MapEditMode::DeleteBlock);
+//			EndDialog(hDlg, false);
+//			break;
+//		}
+//		break;
+//
+//	case WM_CLOSE:
+//		EndDialog(hDlg, false);
+//		break;
+//	}
+//	return false;
+//}

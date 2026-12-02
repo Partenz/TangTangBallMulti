@@ -1,0 +1,225 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{dd8c1447-fa20-491d-ad4b-6946c0f5d785}</ProjectGuid>
+    <RootNamespace>TangTangBallServer</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <Manifest>
+      <EnableSegmentHeap>true</EnableSegmentHeap>
+    </Manifest>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="BeginRace.cpp" />
+    <ClCompile Include="BeginRound.cpp" />
+    <ClCompile Include="BroadcastPlayerStates.cpp" />
+    <ClCompile Include="CloseSyncEvents.cpp" />
+    <ClCompile Include="ColorRequest.cpp" />
+    <ClCompile Include="EnDePacket.cpp" />
+    <ClCompile Include="EndRound.cpp" />
+    <ClCompile Include="HandleDisconnect.cpp" />
+    <ClCompile Include="HandleDoubleJump.cpp" />
+    <ClCompile Include="HandleMapReady.cpp" />
+    <ClCompile Include="HandleMoveInput.cpp" />
+    <ClCompile Include="HandleNewConnection.cpp" />
+    <ClCompile Include="HandlePlace.cpp" />
+    <ClCompile Include="HandlePreview.cpp" />
+    <ClCompile Include="HandleReady.cpp" />
+    <ClCompile Include="InitSyncEvents.cpp" />
+    <ClCompile Include="IsNewerSequence.cpp" />
+    <ClCompile Include="EventQueue.cpp" />
+    <ClCompile Include="NetworkCommon.cpp" />
+    <ClCompile Include="ReturnToLobby.cpp" />
+    <ClCompile Include="SendMap.cpp" />
+    <ClCompile Include="ServerAcceptThreadMain.cpp" />
+    <ClCompile Include="ServerCollision.cpp" />
+    <ClCompile Include="ServerConnections.cpp" />
+    <ClCompile Include="ServerGameThreadMain.cpp" />
+    <ClCompile Include="ServerMain.cpp" />
+    <ClCompile Include="ServerTcpRecvThreadMain.cpp" />
+    <ClCompile Include="ServerTcpSendThreadMain.cpp" />
+    <ClCompile Include="ServerUDPRecvThreadMain.cpp" />
+    <ClCompile Include="ServerUDPSendThreadMain.cpp" />
+    <ClCompile Include="ServerVariable.cpp" />
+    <ClCompile Include="SignalStop.cpp" />
+    <ClCompile Include="TcpRecvThread.cpp" />
+    <ClCompile Include="TcpSendThread.cpp" />
+    <ClCompile Include="UpdatePhysics.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BeginRace.h" />
+    <ClInclude Include="BeginRound.h" />
+    <ClInclude Include="BroadcastPlayerStates.h" />
+    <ClInclude Include="CloseSyncEvents.h" />
+    <ClInclude Include="ColorRequest.h" />
+    <ClInclude Include="EndRound.h" />
+    <ClInclude Include="EventQueue.h" />
+    <ClInclude Include="EnDePacket.h" />
+    <ClInclude Include="HandleDoubleJump.h" />
+    <ClInclude Include="HandleMapReady.h" />
+    <ClInclude Include="HandleMoveInput.h" />
+    <ClInclude Include="HandlePlace.h" />
+    <ClInclude Include="HandlePreview.h" />
+    <ClInclude Include="HandleReady.h" />
+    <ClInclude Include="InitSyncEvents.h" />
+    <ClInclude Include="IsNewerSequence.h" />
+    <ClInclude Include="NetworkCommon.h" />
+    <ClInclude Include="ReturnToLobby.h" />
+    <ClInclude Include="SendMap.h" />
+    <ClInclude Include="ServerAcceptThreadMain.h" />
+    <ClInclude Include="ServerCollision.h" />
+    <ClInclude Include="ServerConnections.h" />
+    <ClInclude Include="ServerTcpRecvThreadMain.h" />
+    <ClInclude Include="ServerGameThreadMain.h" />
+    <ClInclude Include="ServerTcpSendThreadMain.h" />
+    <ClInclude Include="ServerUDPRecvThreadMain.h" />
+    <ClInclude Include="ServerUDPSendThreadMain.h" />
+    <ClInclude Include="ServerVariable.h" />
+    <ClInclude Include="SignalStop.h" />
+    <ClInclude Include="TcpRecvThread.h" />
+    <ClInclude Include="TcpSendThread.h" />
+    <ClInclude Include="UpdatePhysics.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="CopyBaseMaps" AfterTargets="Build">
+    <ItemGroup>
+      <BaseMap Include="$(MSBuildProjectDirectory)\..\stage1.txt;$(MSBuildProjectDirectory)\..\stage2.txt;$(MSBuildProjectDirectory)\..\stage3.txt" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BaseMap)" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
