@@ -854,7 +854,8 @@ LRESULT CALLBACK ClientWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
         };
         const Control controls[] = {
             { &client->title, L"STATIC", L"", WS_VISIBLE | SS_CENTER,
-                70, showResult ? resultPanel.top - 70 - menuOffsetY : 26, 660, 62, 0 },
+                70, showResult ? resultPanel.top - 70 - menuOffsetY : 26, 660,
+                client->screen == ClientScreen::Start ? 80 : 62, 0 },
             { &client->status, L"STATIC", L"", SS_CENTER, 196, 345, 408, 34, 0 },
             { &client->startButton, L"BUTTON", L"START", WS_TABSTOP | BS_OWNERDRAW,
                 326, 175, 148, 52, startButtonId },

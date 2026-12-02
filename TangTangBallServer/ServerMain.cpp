@@ -13,7 +13,7 @@
 #include "ServerUDPRecvThreadMain.h"
 #include "ServerUDPSendThreadMain.h"
 
-const char* serverIp = "119.195.162.219";
+const char* serverIp = "222.117.118.159";
 constexpr unsigned short tcpPort = 9000;
 constexpr unsigned short udpPort = 9001;
 
