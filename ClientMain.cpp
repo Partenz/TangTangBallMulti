@@ -684,14 +684,16 @@ static void DrawScoreboard(HDC dc, const RECT& bounds, const ClientWindow& clien
     if (savedDC == 0)
         return;
 
-    constexpr int margin = 16;
-    constexpr int width = 104;
-    constexpr int padding = 10;
-    constexpr int rowHeight = 26;
+    constexpr int topMargin = 12;
+    constexpr int height = 34;
+    constexpr int padding = 12;
+    constexpr int headingWidth = 46;
+    constexpr int playerWidth = 52;
     constexpr int markerRadius = 8;
-    const int right = bounds.right - margin;
-    const RECT panel{ right - width, bounds.top + margin, right,
-        bounds.top + margin + 2 * padding + rowHeight * (1 + static_cast<int>(players.size())) };
+    const int width = 2 * padding + headingWidth + playerWidth * static_cast<int>(players.size());
+    const int left = bounds.left + (bounds.right - bounds.left - width) / 2;
+    const int top = bounds.top + topMargin;
+    const RECT panel{ left, top, left + width, top + height };
     FillRect(dc, &panel, client.panelBrush);
     FrameRect(dc, &panel, client.borderBrush);
 
@@ -699,19 +701,17 @@ static void DrawScoreboard(HDC dc, const RECT& bounds, const ClientWindow& clien
     SelectObject(dc, GetStockObject(BLACK_PEN));
     SetBkMode(dc, TRANSPARENT);
     SetTextColor(dc, RGB(23, 61, 61));
-    const int left = panel.left + padding;
-    int top = panel.top + padding;
-    RECT heading{ left, top, panel.right - padding, top + rowHeight };
-    DrawTextW(dc, L"점수", -1, &heading, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    RECT heading{ left + padding, top, left + padding + headingWidth, panel.bottom };
+    DrawTextW(dc, L"점수", -1, &heading, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 
-    top += rowHeight;
+    int playerLeft = heading.right;
     for (const PlayerState* player : players) {
-        DrawPlayer(dc, left + markerRadius + 6, top + rowHeight / 2, markerRadius,
+        DrawPlayer(dc, playerLeft + markerRadius, top + height / 2, markerRadius,
             playerColors[player->info.color]);
         const std::wstring score = std::to_wstring(player->score);
-        RECT scoreBounds{ left + 2 * markerRadius + 16, top, panel.right - padding - 6, top + rowHeight };
-        DrawTextW(dc, score.c_str(), -1, &scoreBounds, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
-        top += rowHeight;
+        RECT scoreBounds{ playerLeft + 2 * markerRadius + 6, top, playerLeft + playerWidth, panel.bottom };
+        DrawTextW(dc, score.c_str(), -1, &scoreBounds, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        playerLeft += playerWidth;
     }
     RestoreDC(dc, savedDC);
 }
